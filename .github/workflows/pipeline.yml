@@ -1,0 +1,41 @@
+name: Pipeline CI/CD SEBRAE
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  testes:
+    name: Rodar Testes
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v3
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Instalar dependências
+        run: npm install
+
+      - name: Rodar testes
+        run: npm test
+
+  build:
+    name: Buildar Docker
+    runs-on: ubuntu-latest
+    needs: testes
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v3
+
+      - name: Buildar imagem Docker
+        run: docker build -t api-sebrae .
+
+      - name: Confirmar build
+        run: echo "API SEBRAE buildada com sucesso!"
